@@ -57,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 12px 20px
 <h2>📦 ค่าใช้จ่ายบรรจุภัณฑ์</h2>
 <p class="hint">กรอกจำนวนถุง/ชิ้นที่ใช้ในสูตร และราคาต่อชิ้น ระบบจะรวมต้นทุนบรรจุภัณฑ์ให้อัตโนมัติ</p>
 <div id="packagingItems"></div>
-<button class="smallbtn" onclick="addPackaging()">＋ เพิ่มบรรจุภัณฑ์</button>
+
 <div class="results" style="margin:10px 0 13px">
 <div style="font-size:12px;color:#806f64">รวมค่าบรรจุภัณฑ์ต่อสูตร</div>
 <div class="total" id="packagingTotal">฿0.00</div>
@@ -124,7 +124,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 12px 20px
 </main><footer>คำนวณเพื่อช่วยประเมินต้นทุนเบื้องต้น • ตรวจสอบราคาวัตถุดิบและจำนวนผลิตจริงทุกครั้ง</footer>
 <script>
 let product='ทองก้อน', ingredients=[];
-const packagingTypes=['ถุงซีล 7×10','ถุงซีล 10×13','ถุงซิปขุ่นขยายข้าง 12×22','ถุงขนมปัง 109','ถุงแก้ว 2.5×9','หัวกระดาษ','ถุงจีบ 6×9'];
+const packagingTypes=['ถุงซีล 7×10','ถุงซีล 10×13'];
 let packagingItems=packagingTypes.map(name=>({name,packQty:100,packPrice:0,used:0}));
 const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), money=n=>'฿'+(Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function inventory(){return JSON.parse(localStorage.getItem('goldenInventory')||'{}')}
@@ -153,7 +153,7 @@ function renderPackagingCustom(){const root=$('packagingItems');root.innerHTML='
 function packagingCostOf(x){return x.packQty>0?(x.used/x.packQty)*x.packPrice:0}
 function saveRecipe(){const data=formData();if(!data.name.trim()){alert('กรุณาใส่ชื่อสูตรก่อนบันทึก');return}const all=JSON.parse(localStorage.getItem('goldenRecipes')||'[]');all.unshift({...data,id:Date.now()});localStorage.setItem('goldenRecipes',JSON.stringify(all));renderSaved();alert('บันทึกสูตรแล้ว')}
 function renderSaved(){const all=JSON.parse(localStorage.getItem('goldenRecipes')||'[]');$('saved').innerHTML=all.length?'':'<p class="hint">ยังไม่มีสูตรที่บันทึก</p>';all.forEach(x=>{const d=document.createElement('div');d.className='saved-item';const s=document.createElement('span');s.textContent=`${x.product} • ${x.name}`;const b=document.createElement('div');b.innerHTML=`<button class="smallbtn" onclick="loadRecipe(${x.id})">เปิด</button> <button class="smallbtn remove" onclick="deleteRecipe(${x.id})">ลบ</button>`;d.append(s,b);$('saved').appendChild(d)})}
-function loadRecipe(id){const x=JSON.parse(localStorage.getItem('goldenRecipes')||'[]').find(a=>a.id===id);if(!x)return;switchProduct(x.product);$('recipeName').value=x.name;$('yield').value=x.yield;$('perPack').value=x.perPack;packagingItems=Array.isArray(x.packagingItems)?x.packagingItems.map(a=>({name:a.name,packQty:a.packQty??100,packPrice:a.packPrice??0,used:a.used??0})):packagingTypes.map(name=>({name,packQty:100,packPrice:0,used:0}));renderPackaging();$('overhead').value=x.overhead;$('sellPrice').value=x.sellPrice;$('packsSold').value=x.packsSold;const stocks=inventory();ingredients=x.ingredients.map(a=>({...a,stock:stocks[stockKey(a.name)]??a.stock??a.packQty??0}));renderIngredients();calculate();window.scrollTo({top:0,behavior:'smooth'})}
+function loadRecipe(id){const x=JSON.parse(localStorage.getItem('goldenRecipes')||'[]').find(a=>a.id===id);if(!x)return;switchProduct(x.product);$('recipeName').value=x.name;$('yield').value=x.yield;$('perPack').value=x.perPack;packagingItems=packagingTypes.map(name=>{const a=Array.isArray(x.packagingItems)?x.packagingItems.find(v=>v.name===name):null;return a?{name,packQty:a.packQty??100,packPrice:a.packPrice??0,used:a.used??0}:{name,packQty:100,packPrice:0,used:0}});renderPackaging();$('overhead').value=x.overhead;$('sellPrice').value=x.sellPrice;$('packsSold').value=x.packsSold;const stocks=inventory();ingredients=x.ingredients.map(a=>({...a,stock:stocks[stockKey(a.name)]??a.stock??a.packQty??0}));renderIngredients();calculate();window.scrollTo({top:0,behavior:'smooth'})}
 function deleteRecipe(id){localStorage.setItem('goldenRecipes',JSON.stringify(JSON.parse(localStorage.getItem('goldenRecipes')||'[]').filter(x=>x.id!==id)));renderSaved()}
 function resetForm(){if(!confirm('ล้างข้อมูลที่กำลังกรอกใช่ไหม?'))return;$('recipeName').value='';$('yield').value=30;$('perPack').value=5;packagingItems=packagingTypes.map(name=>({name,packQty:100,packPrice:0,used:0}));renderPackaging();$('overhead').value=0;$('sellPrice').value=35;$('packsSold').value=6;ingredients=[];renderIngredients();calculate()}
 $('buyDate').value=new Date().toISOString().slice(0,10);$('buyAmount').addEventListener('input',()=>{const q=Number($('buyQty').value)||0;$('buyUnitPrice').textContent=money(q>0?(Number($('buyAmount').value)||0)/q:0)});$('buyQty').addEventListener('input',()=>{const q=Number($('buyQty').value)||0;$('buyUnitPrice').textContent=money(q>0?(Number($('buyAmount').value)||0)/q:0)});$('buySearch').addEventListener('input',renderPurchases);
