@@ -9,7 +9,7 @@
 header{background:linear-gradient(135deg,#754326,#b8794b);color:#fff;padding:24px 18px 20px;border-radius:0 0 24px 24px}
 header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#f8e8dc;font-size:13px}
 main{max-width:760px;margin:0 auto;padding:15px 13px 40px}
-.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 8px;font-weight:700;color:var(--brown);font-size:15px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.page-tabs{margin-bottom:12px}.page-tabs button{font-size:14px}.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 8px;font-weight:700;color:var(--brown);font-size:15px}
 .tabs button.active{background:var(--brown);color:#fff;border-color:var(--brown)}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #58371a0a}
 h2{font-size:16px;margin:0 0 12px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:-5px 0 12px}
@@ -35,6 +35,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 12px 20px
 <body>
 <header><h1>🍯 Golden Snack Calculator</h1><p>เครื่องคำนวณต้นทุนขนมทองก้อน & ทองม้วน</p></header>
 <main>
+<div class="tabs page-tabs"><button id="page-calc" class="active" onclick="switchPage('calc')">🧮 คำนวณต้นทุน</button><button id="page-buy" onclick="switchPage('buy')">🛒 บันทึกซื้อของ</button></div>
+<div id="calculatorView">
 <div class="tabs"><button id="tab-k" class="active" onclick="switchProduct('ทองก้อน')">🍑 ทองก้อน</button><button id="tab-m" onclick="switchProduct('ทองม้วน')">🌼 ทองม้วน</button></div>
 <section class="card">
 <h2>🧾 ข้อมูลสูตร</h2>
@@ -82,6 +84,43 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 12px 20px
 <div class="actions"><button class="primary" onclick="saveRecipe()">บันทึกสูตรนี้</button><button class="smallbtn" onclick="resetForm()">ล้างข้อมูล</button></div>
 </section>
 <section class="card"><h2>💾 สูตรที่บันทึกไว้ในเครื่องนี้</h2><p class="hint">สูตรจะเก็บในเบราว์เซอร์ของอุปกรณ์นี้ ไม่ซิงก์ข้ามเครื่อง</p><div id="saved"></div></section>
+</div>
+<div id="purchaseView" style="display:none">
+<section class="card">
+<h2>🛒 บันทึกการซื้อของ</h2>
+<p class="hint">จดรายการซื้อวัตถุดิบ บรรจุภัณฑ์ และของใช้ พร้อมยอดเงินที่จ่าย ไม่กระทบสต็อกวัตถุดิบในหน้าคำนวณ</p>
+<div class="grid">
+<div class="field"><label>วันที่ซื้อ</label><input id="buyDate" type="date"></div>
+<div class="field"><label>ประเภท</label><select id="buyCategory"><option>วัตถุดิบ</option><option>บรรจุภัณฑ์</option><option>อุปกรณ์</option><option>ค่าใช้จ่ายอื่น</option></select></div>
+</div>
+<div class="field"><label>ซื้ออะไร</label><input id="buyItem" placeholder="เช่น แป้งสาลี, เนย, ถุงซิป"></div>
+<div class="grid">
+<div class="field"><label>จำนวนที่ซื้อ</label><input id="buyQty" type="number" min="0" step="any" placeholder="เช่น 1"></div>
+<div class="field"><label>หน่วย</label><input id="buyUnit" placeholder="เช่น กก., ถุง, กล่อง"></div>
+</div>
+<div class="grid">
+<div class="field"><label>จ่ายเงินทั้งหมด (บาท)</label><input id="buyAmount" type="number" min="0" step="0.01" placeholder="เช่น 180"></div>
+<div class="field"><label>ร้านค้า / แหล่งที่ซื้อ</label><input id="buyStore" placeholder="เช่น แม็คโคร"></div>
+</div>
+<div class="field"><label>หมายเหตุ (ถ้ามี)</label><input id="buyNote" placeholder="เช่น โปรโมชัน ค่าส่ง"></div>
+<div class="results" style="margin:10px 0 13px"><div style="font-size:12px;color:#806f64">ราคาต่อหน่วยโดยประมาณ</div><div class="total" id="buyUnitPrice">฿0.00</div></div>
+<button class="primary" onclick="savePurchase()">＋ บันทึกรายการซื้อ</button>
+</section>
+<section class="card">
+<h2>📊 สรุปยอดซื้อ</h2>
+<div class="stats">
+<div class="stat"><span>ยอดซื้อทั้งหมด</span><strong id="buyTotalAll">฿0.00</strong></div>
+<div class="stat"><span>ยอดซื้อเดือนนี้</span><strong id="buyTotalMonth">฿0.00</strong></div>
+<div class="stat"><span>จำนวนรายการ</span><strong id="buyCount">0 รายการ</strong></div>
+<div class="stat"><span>เดือนที่แสดง</span><strong id="buyMonthLabel">-</strong></div>
+</div>
+</section>
+<section class="card">
+<h2>📚 ประวัติการซื้อ</h2>
+<div class="field"><label>ค้นหาชื่อของ / ร้านค้า</label><input id="buySearch" placeholder="พิมพ์เพื่อค้นหารายการ"></div>
+<div id="purchaseHistory"></div>
+</section>
+</div>
 </main><footer>คำนวณเพื่อช่วยประเมินต้นทุนเบื้องต้น • ตรวจสอบราคาวัตถุดิบและจำนวนผลิตจริงทุกครั้ง</footer>
 <script>
 let product='ทองก้อน', ingredients=[];
@@ -100,6 +139,11 @@ function packagingCost(){return packagingItems.reduce((s,x)=>s+packagingCostOf(x
 function costOf(x){return x.packQty>0?(x.used/x.packQty)*x.price:0}
 function removeIngredient(i){ingredients.splice(i,1);renderIngredients();calculate()}
 function calculate(){ingredients.forEach((x,i)=>{const field=document.querySelector(`[data-cost-index="${i}"]`);if(field)field.value=money(costOf(x))});const pkg=packagingCost();packagingItems.forEach((x,i)=>{const field=$(`pkg-cost-${i}`);if(field)field.textContent=money(packagingCostOf(x))});$('packagingTotal').textContent=money(pkg);const ing=ingredients.reduce((s,x)=>s+costOf(x),0),total=ing+pkg+num('overhead'),y=num('yield'),pp=Math.max(1,num('perPack')),packs=num('packsSold'),pc=y>0?total/y:0,packc=pc*pp,rev=packs*num('sellPrice'),profit=rev-total;$('totalCost').textContent=money(total);$('unitCost').textContent=money(pc);$('packCost').textContent=money(packc);$('sellPriceSummary').textContent=money(num('sellPrice'));$('revenue').textContent=money(rev);$('profit').textContent=money(profit);$('profit').className=profit>=0?'profit':'loss';$('margin').textContent=`กำไรต่อแพ็กโดยประมาณ ${money(num('sellPrice')-packc)} • วัตถุดิบ ${money(ing)} • ยังไม่รวมค่าแรง หากไม่ได้กรอกไว้ในค่าใช้จ่ายอื่น`}
+function switchPage(page){const buying=page==='buy';$('calculatorView').style.display=buying?'none':'block';$('purchaseView').style.display=buying?'block':'none';$('page-calc').classList.toggle('active',!buying);$('page-buy').classList.toggle('active',buying);if(buying)renderPurchases()}
+function purchases(){return JSON.parse(localStorage.getItem('goldenPurchases')||'[]')}
+function savePurchase(){const item=$('buyItem').value.trim(),amount=Number($('buyAmount').value)||0,qty=Number($('buyQty').value)||0;if(!item){alert('กรุณากรอกชื่อสิ่งที่ซื้อ');return}if(amount<=0){alert('กรุณากรอกยอดเงินที่จ่าย');return}const list=purchases();list.unshift({id:Date.now(),date:$('buyDate').value||new Date().toISOString().slice(0,10),category:$('buyCategory').value,item,qty,unit:$('buyUnit').value.trim(),amount,store:$('buyStore').value.trim(),note:$('buyNote').value.trim()});localStorage.setItem('goldenPurchases',JSON.stringify(list));$('buyItem').value='';$('buyQty').value='';$('buyUnit').value='';$('buyAmount').value='';$('buyStore').value='';$('buyNote').value='';$('buyUnitPrice').textContent=money(0);renderPurchases();alert('บันทึกรายการซื้อเรียบร้อยแล้ว')}
+function deletePurchase(id){if(!confirm('ลบรายการซื้อนี้ใช่ไหม?'))return;localStorage.setItem('goldenPurchases',JSON.stringify(purchases().filter(x=>x.id!==id)));renderPurchases()}
+function renderPurchases(){const all=purchases(),month=new Date().toISOString().slice(0,7),total=all.reduce((a,x)=>a+(Number(x.amount)||0),0),monthly=all.filter(x=>(x.date||'').slice(0,7)===month).reduce((a,x)=>a+(Number(x.amount)||0),0);$('buyTotalAll').textContent=money(total);$('buyTotalMonth').textContent=money(monthly);$('buyCount').textContent=all.length+' รายการ';$('buyMonthLabel').textContent=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});const q=$('buySearch').value.trim().toLowerCase(),filtered=all.filter(x=>[x.item,x.store,x.category,x.note].join(' ').toLowerCase().includes(q));const root=$('purchaseHistory');root.innerHTML='';if(!filtered.length){root.innerHTML='<p class="hint">ยังไม่มีรายการซื้อที่ตรงกับการค้นหา</p>';return}filtered.forEach(x=>{const d=document.createElement('div');d.className='saved-item';const info=document.createElement('div');info.style.flex='1';const title=document.createElement('strong');title.textContent=x.item+' • '+money(x.amount);const sub=document.createElement('div');sub.style.cssText='font-size:11px;color:var(--muted);margin-top:4px';sub.textContent=[x.date,x.category,x.qty?(x.qty+' '+(x.unit||'')):'',x.store,x.note].filter(Boolean).join(' · ');info.append(title,sub);const b=document.createElement('button');b.className='smallbtn remove';b.textContent='ลบ';b.onclick=()=>deletePurchase(x.id);d.append(info,b);root.appendChild(d)})}
 function switchProduct(p){product=p;$('tab-k').classList.toggle('active',p==='ทองก้อน');$('tab-m').classList.toggle('active',p==='ทองม้วน');$('recipeName').placeholder=p==='ทองก้อน'?'เช่น ทองก้อนรสนมชมพู':'เช่น ทองม้วนกะทิ';}
 function formData(){return {product,name:$('recipeName').value,yield:num('yield'),perPack:num('perPack'),ingredients:ingredients.map(x=>({...x})),packagingItems:packagingItems.map(x=>({...x})),packaging:packagingCost(),overhead:num('overhead'),sellPrice:num('sellPrice'),packsSold:num('packsSold')}}
 function recordProduction(){const missing=ingredients.filter(x=>x.name.trim()&&Number(x.used)>Number(x.stock??0));if(missing.length){alert('สต็อกไม่พอ: '+missing.map(x=>x.name+' (เหลือ '+(x.stock??0)+' ใช้ '+x.used+')').join(', '));return}if(!confirm('ยืนยันบันทึกการผลิตและหักสต็อกตามปริมาณที่ใช้จริงใช่ไหม?'))return;ingredients.forEach(x=>{if(x.name.trim()){x.stock=Math.max(0,Number(x.stock??0)-Number(x.used||0));persistStock(x)}});renderIngredients();calculate();alert('บันทึกการผลิตและตัดสต็อกเรียบร้อยแล้ว')}
@@ -112,6 +156,7 @@ function renderSaved(){const all=JSON.parse(localStorage.getItem('goldenRecipes'
 function loadRecipe(id){const x=JSON.parse(localStorage.getItem('goldenRecipes')||'[]').find(a=>a.id===id);if(!x)return;switchProduct(x.product);$('recipeName').value=x.name;$('yield').value=x.yield;$('perPack').value=x.perPack;packagingItems=Array.isArray(x.packagingItems)?x.packagingItems.map(a=>({name:a.name,packQty:a.packQty??100,packPrice:a.packPrice??0,used:a.used??0})):packagingTypes.map(name=>({name,packQty:100,packPrice:0,used:0}));renderPackaging();$('overhead').value=x.overhead;$('sellPrice').value=x.sellPrice;$('packsSold').value=x.packsSold;const stocks=inventory();ingredients=x.ingredients.map(a=>({...a,stock:stocks[stockKey(a.name)]??a.stock??a.packQty??0}));renderIngredients();calculate();window.scrollTo({top:0,behavior:'smooth'})}
 function deleteRecipe(id){localStorage.setItem('goldenRecipes',JSON.stringify(JSON.parse(localStorage.getItem('goldenRecipes')||'[]').filter(x=>x.id!==id)));renderSaved()}
 function resetForm(){if(!confirm('ล้างข้อมูลที่กำลังกรอกใช่ไหม?'))return;$('recipeName').value='';$('yield').value=30;$('perPack').value=5;packagingItems=packagingTypes.map(name=>({name,packQty:100,packPrice:0,used:0}));renderPackaging();$('overhead').value=0;$('sellPrice').value=35;$('packsSold').value=6;ingredients=[];renderIngredients();calculate()}
+$('buyDate').value=new Date().toISOString().slice(0,10);$('buyAmount').addEventListener('input',()=>{const q=Number($('buyQty').value)||0;$('buyUnitPrice').textContent=money(q>0?(Number($('buyAmount').value)||0)/q:0)});$('buyQty').addEventListener('input',()=>{const q=Number($('buyQty').value)||0;$('buyUnitPrice').textContent=money(q>0?(Number($('buyAmount').value)||0)/q:0)});$('buySearch').addEventListener('input',renderPurchases);
 ['yield','perPack','overhead','sellPrice','packsSold'].forEach(id=>$(id).addEventListener('input',calculate));
 ['แป้ง','น้ำตาลทราย','น้ำตาลมะพร้าว','เกลือ','ไข่ไก่','กะทิ','ผงใบเตย','ผงสตรอเบอรี่','ผงชาไทย'].forEach(name=>addIngredient({name,used:0,packQty:1000,price:0,stock:inventory()[stockKey(name)]??0}));renderPackaging();renderSaved();calculate();
 if ('serviceWorker' in navigator) {
