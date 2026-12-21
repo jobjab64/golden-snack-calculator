@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golden-snack-v6';
+const CACHE_NAME = 'golden-snack-v7';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
